@@ -1,0 +1,10 @@
+# ─────────────────────────────────────────────────────────────────
+# 单卡配置（备用）
+# 脚本已改为通过 --num_processes ${NUM_GPUS} 自动选择进程数，
+# 单卡时 accelerate launch --num_processes 1 等价于本配置。
+# ─────────────────────────────────────────────────────────────────
+compute_environment: LOCAL_MACHINE
+distributed_type: NO
+mixed_precision: bf16
+use_cpu: false
+num_processes: 1

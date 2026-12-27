@@ -1,0 +1,309 @@
+{
+  "rules": [
+    {
+      "rule_id": "R00_Inlet_Root",
+      "name": "进气源头逻辑 (Inlet Integrity)",
+      "description": "Without sufficient inlet pressure, compression stages cannot build pressure. This is the root cause for all downstream pressure buildup.",
+      "category": "Fundamental",
+      "sensors": [
+        "p_in",
+        "p1"
+      ],
+      "normal_condition": {
+        "description": "Inlet pressure must be positive and Stage-1 discharge must exceed inlet",
+        "expression": "p_in > <CRITERION> AND p1 > p_in"
+      },
+      "violation_condition": {
+        "description": "Inlet pressure too low or Stage-1 cannot build pressure",
+        "expression": "p_in <= <CRITERION> OR p1 <= p_in"
+      },
+      "violation_type": "Inlet_Failure",
+      "severity": "Critical",
+      "counterfactual_scenario": "Suppose inlet pressure drops below <CRITERION> MPa. What would happen to the entire compression chain? How would Stage-1 and Stage-2 discharge pressures respond? What safety mechanisms should trigger?",
+      "maintenance_action": "Check inlet filter, intake valve, and pressure regulator immediately"
+    },
+    {
+      "rule_id": "R01_PT_Coupling",
+      "name": "热压耦合 (Thermal-Pressure Coupling)",
+      "description": "In accordance with thermodynamic laws, rapid compression of hydrogen gas increases internal energy. Therefore, rising discharge pressure (p1/p2) is physically coupled with synchronous increase in pre-cooling temperature (t1_in/t2_in).",
+      "category": "Thermodynamic",
+      "sensors": [
+        "p1",
+        "t1_in",
+        "p2",
+        "t2_in"
+      ],
+      "normal_condition": {
+        "description": "Pressure rise accompanied by temperature rise (Stage-1 or Stage-2)",
+        "expression": "(p1_slope > <CRITERION> AND t1_in_slope > <CRITERION>) OR (p2_slope > <CRITERION> AND t2_in_slope > <CRITERION>)"
+      },
+      "violation_condition": {
+        "description": "Pressure rises but temperature does not (thermodynamic anomaly)",
+        "expression": "(p1_slope > <CRITERION> AND t1_in_slope <= <CRITERION>) OR (p2_slope > <CRITERION> AND t2_in_slope <= <CRITERION>)"
+      },
+      "violation_type": "Thermodynamic_Anomaly",
+      "severity": "High",
+      "counterfactual_scenario": "Suppose Stage-1 discharge pressure rises sharply but pre-cooling temperature remains stable. What physical mechanism could explain this? Is it physically possible? What would be the implications for system safety?",
+      "maintenance_action": "Verify temperature sensor calibration; check for sensor malfunction or data transmission error"
+    },
+    {
+      "rule_id": "R02_Interstage_Sequence",
+      "name": "级间压力递增 (Interstage Pressure Progression)",
+      "description": "Downstream pressure should not be lower than upstream during operation. This ensures proper flow direction and compression efficiency.",
+      "category": "Hydraulic",
+      "sensors": [
+        "p_in",
+        "p1",
+        "p2"
+      ],
+      "normal_condition": {
+        "description": "Pressure increases monotonically through stages",
+        "expression": "p_in >= <CRITERION> AND p1 >= p_in AND p2 >= p1"
+      },
+      "violation_condition": {
+        "description": "Pressure decreases or reverses between stages",
+        "expression": "p1 < p_in OR p2 < p1"
+      },
+      "violation_type": "Reverse_Pressure_Flow",
+      "severity": "Critical",
+      "counterfactual_scenario": "Suppose Stage-2 discharge pressure suddenly drops below Stage-1 discharge pressure. What mechanical failures could cause this? What are the implications for hydrogen filling operations?",
+      "maintenance_action": "Check discharge valves, check valves, and pressure regulators for malfunction or blockage"
+    },
+    {
+      "rule_id": "R03_Pressure_Flow",
+      "name": "压差流向 (Pressure-Driven Flow Direction)",
+      "description": "During filling operations, discharge pressure must be comparable to or exceed tank pressure to enable forward gas flow. Reverse pressure differential indicates filling is physically infeasible.",
+      "category": "Hydraulic",
+      "sensors": [
+        "p2",
+        "tank_high"
+      ],
+      "normal_condition": {
+        "description": "Stage-2 discharge pressure exceeds tank pressure by safety margin",
+        "expression": "p2 >= tank_high * <CRITERION>"
+      },
+      "violation_condition": {
+        "description": "Stage-2 discharge pressure lower than tank pressure",
+        "expression": "p2 < tank_high - <CRITERION>"
+      },
+      "violation_type": "Reverse_Pressure_Differential",
+      "severity": "Critical",
+      "counterfactual_scenario": "Suppose Stage-2 discharge pressure drops below high-pressure tank pressure during a filling operation. What physical mechanisms could cause this? What are the safety implications? How would backflow be prevented?",
+      "maintenance_action": "Check discharge valve, regulator, and tank isolation valve; verify compressor operation"
+    },
+    {
+      "rule_id": "R04_Cooling_Efficiency_S1",
+      "name": "冷却效率 (Cooling Efficiency - Stage 1)",
+      "description": "Post-cooling temperature must be significantly lower than pre-cooling temperature during operation. This indicates effective heat removal by the cooling system.",
+      "category": "Thermal",
+      "sensors": [
+        "t1_in",
+        "t1_out"
+      ],
+      "normal_condition": {
+        "description": "Significant temperature drop across Stage-1 cooler",
+        "expression": "t1_in > t1_out + <CRITERION>"
+      },
+      "violation_condition": {
+        "description": "Cooling system failure - post-cooling temperature not lower than pre-cooling",
+        "expression": "t1_out >= t1_in - <CRITERION>"
+      },
+      "violation_type": "Cooling_System_Failure",
+      "severity": "High",
+      "counterfactual_scenario": "Suppose Stage-1 post-cooling temperature suddenly exceeds pre-cooling temperature. What does this physically mean? How would system state change? What emergency actions should be triggered?",
+      "maintenance_action": "Immediate inspection of cooler, cooling pump, and water circulation system; check for blockage or pump failure"
+    },
+    {
+      "rule_id": "R05_Cooling_Efficiency_S2",
+      "name": "冷却效率 (Cooling Efficiency - Stage 2)",
+      "description": "Post-cooling temperature must be significantly lower than pre-cooling temperature during operation. This indicates effective heat removal by the cooling system.",
+      "category": "Thermal",
+      "sensors": [
+        "t2_in",
+        "t2_out"
+      ],
+      "normal_condition": {
+        "description": "Significant temperature drop across Stage-2 cooler",
+        "expression": "t2_in > t2_out + <CRITERION>"
+      },
+      "violation_condition": {
+        "description": "Cooling system failure - post-cooling temperature not lower than pre-cooling",
+        "expression": "t2_out >= t2_in - <CRITERION>"
+      },
+      "violation_type": "Cooling_System_Failure",
+      "severity": "High",
+      "counterfactual_scenario": "Suppose Stage-2 post-cooling temperature suddenly exceeds pre-cooling temperature. What mechanical or control system failures could cause this? What are the thermal stress implications?",
+      "maintenance_action": "Immediate inspection of Stage-2 cooler, cooling pump, and water circulation system"
+    },
+    {
+      "rule_id": "R06_Intake_Stability",
+      "name": "进气稳定性 (Intake Temperature Stability)",
+      "description": "Intake temperatures should remain relatively stable, indicating that observed heating occurs mainly during compression, not at the inlet.",
+      "category": "Thermal",
+      "sensors": [
+        "t_in_pre",
+        "t_in_post"
+      ],
+      "normal_condition": {
+        "description": "Intake pre- and post-cooling temperatures change synchronously",
+        "expression": "abs(t_in_pre_slope - t_in_post_slope) < <CRITERION>"
+      },
+      "violation_condition": {
+        "description": "Intake temperatures diverge significantly",
+        "expression": "abs(t_in_pre_slope - t_in_post_slope) >= <CRITERION>"
+      },
+      "violation_type": "Intake_Anomaly",
+      "severity": "Medium",
+      "counterfactual_scenario": "Suppose intake pre-cooling and post-cooling temperatures diverge significantly. What could cause this? Is the intake cooling system malfunctioning?",
+      "maintenance_action": "Check intake cooler and verify temperature sensor readings"
+    },
+    {
+      "rule_id": "R07_Vibration_Threshold",
+      "name": "振动阈值 (Compressor Vibration Threshold)",
+      "description": "Compressor vibration must remain within safe limits. Excessive vibration indicates mechanical issues such as bearing wear, blade damage, or imbalance.",
+      "category": "Mechanical",
+      "sensors": [
+        "vib"
+      ],
+      "normal_condition": {
+        "description": "Vibration spike index below critical threshold",
+        "expression": "abs(vib_spike_index) <= <CRITERION>"
+      },
+      "violation_condition": {
+        "description": "Vibration spike exceeds safe operating range",
+        "expression": "abs(vib_spike_index) > <CRITERION>"
+      },
+      "violation_type": "Mechanical_Vibration_Anomaly",
+      "severity": "High",
+      "counterfactual_scenario": "Suppose compressor vibration suddenly spikes to critical levels (><CRITERION> mm/s). What mechanical failures could trigger this? How would you diagnose the root cause? What is the risk of catastrophic failure?",
+      "maintenance_action": "Emergency inspection of compressor bearings, blades, and mounting; consider immediate shutdown if spike exceeds <CRITERION>"
+    },
+    {
+      "rule_id": "R08_Pressure_Rise_Rate",
+      "name": "压力上升速率 (Pressure Rise Rate)",
+      "description": "Excessive pressure rise rate indicates compressor overload, valve malfunction, or cooling system failure. Normal operation should show gradual pressure buildup.",
+      "category": "Operational",
+      "sensors": [
+        "p1",
+        "p2"
+      ],
+      "normal_condition": {
+        "description": "Pressure rise rate within normal operating range",
+        "expression": "p1_slope <= <CRITERION> AND p2_slope <= <CRITERION>"
+      },
+      "violation_condition": {
+        "description": "Pressure rise rate exceeds safe operating range",
+        "expression": "p1_slope > <CRITERION> OR p2_slope > <CRITERION>"
+      },
+      "violation_type": "Excessive_Pressure_Rise",
+      "severity": "High",
+      "counterfactual_scenario": "Suppose Stage-1 discharge pressure shows a steep positive slope (><CRITERION> MPa/min). What operational or mechanical issues could cause this rapid pressure rise? What are the implications?",
+      "maintenance_action": "Reduce compressor load immediately; inspect for valve malfunction or cooling system failure"
+    }
+  ],
+  "contradiction_patterns": [
+    {
+      "pattern_id": "CP01_Cooling_Failure_S1",
+      "name": "Stage-1 冷却系统故障",
+      "description": "Post-cooling temperature is not lower than pre-cooling temperature, indicating cooling system failure",
+      "sensors": [
+        "t1_in",
+        "t1_out"
+      ],
+      "condition": "t1_out >= t1_in - <CRITERION>",
+      "related_rules": [
+        "R04_Cooling_Efficiency_S1"
+      ],
+      "severity": "High",
+      "diagnostic_hint": "Check cooler blockage, pump failure, or water circulation issue"
+    },
+    {
+      "pattern_id": "CP02_Cooling_Failure_S2",
+      "name": "Stage-2 冷却系统故障",
+      "description": "Post-cooling temperature is not lower than pre-cooling temperature, indicating cooling system failure",
+      "sensors": [
+        "t2_in",
+        "t2_out"
+      ],
+      "condition": "t2_out >= t2_in - <CRITERION>",
+      "related_rules": [
+        "R05_Cooling_Efficiency_S2"
+      ],
+      "severity": "High",
+      "diagnostic_hint": "Check cooler blockage, pump failure, or water circulation issue"
+    },
+    {
+      "pattern_id": "CP03_Reverse_Pressure",
+      "name": "压差反向 (Reverse Pressure Differential)",
+      "description": "Stage-2 discharge pressure is lower than tank pressure, making forward gas flow physically impossible",
+      "sensors": [
+        "p2",
+        "tank_high"
+      ],
+      "condition": "p2 < tank_high - <CRITERION>",
+      "related_rules": [
+        "R03_Pressure_Flow"
+      ],
+      "severity": "Critical",
+      "diagnostic_hint": "Check discharge valve, regulator, and tank isolation valve"
+    },
+    {
+      "pattern_id": "CP04_Inlet_Failure",
+      "name": "进气故障 (Inlet Pressure Failure)",
+      "description": "Inlet pressure is too low or Stage-1 cannot build pressure above inlet",
+      "sensors": [
+        "p_in",
+        "p1"
+      ],
+      "condition": "p_in <= <CRITERION> OR p1 <= p_in",
+      "related_rules": [
+        "R00_Inlet_Root"
+      ],
+      "severity": "Critical",
+      "diagnostic_hint": "Check inlet filter, intake valve, and pressure regulator"
+    },
+    {
+      "pattern_id": "CP05_Thermodynamic_Anomaly",
+      "name": "热力学异常 (Thermodynamic Anomaly)",
+      "description": "Pressure rises but temperature does not, violating thermodynamic principles",
+      "sensors": [
+        "p1",
+        "t1_in"
+      ],
+      "condition": "p1_slope > <CRITERION> AND t1_in_slope <= <CRITERION>",
+      "related_rules": [
+        "R01_PT_Coupling"
+      ],
+      "severity": "High",
+      "diagnostic_hint": "Verify temperature sensor calibration; check for sensor malfunction"
+    },
+    {
+      "pattern_id": "CP06_Excessive_Vibration",
+      "name": "过度振动 (Excessive Vibration)",
+      "description": "Compressor vibration exceeds safe operating range, indicating mechanical issues",
+      "sensors": [
+        "vib"
+      ],
+      "condition": "abs(vib_spike_index) > <CRITERION>",
+      "related_rules": [
+        "R07_Vibration_Threshold"
+      ],
+      "severity": "High",
+      "diagnostic_hint": "Inspect compressor bearings, blades, and mounting"
+    },
+    {
+      "pattern_id": "CP07_Excessive_Pressure_Rise",
+      "name": "过度压力上升 (Excessive Pressure Rise Rate)",
+      "description": "Pressure rise rate exceeds safe operating range",
+      "sensors": [
+        "p1"
+      ],
+      "condition": "p1_slope > <CRITERION>",
+      "related_rules": [
+        "R08_Pressure_Rise_Rate"
+      ],
+      "severity": "High",
+      "diagnostic_hint": "Reduce load; inspect for valve malfunction or cooling failure"
+    }
+  ]
+}

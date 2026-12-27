@@ -1,0 +1,7 @@
+# Separate environment for local LLM generation. Choose a compatible vLLM build.
+vllm
+pandas
+numpy
+tqdm
+requests
+json-repair

@@ -1,0 +1,54 @@
+# Main-result inference config for QGTE-SPA on the purged test split.
+architecture: qgte_spa
+llm_model_path: LLM/Qwen2.5-0.5B-Instruct
+load_ts_encoder: save/pretrain_ts_purged_best/model.safetensors
+
+model: TimeSeriesEncoder
+d_model: 256
+n_heads: 8
+e_layers: 4
+patch_len: 16
+stride: 16
+input_len: 128
+dropout: 0.1
+
+# QGTE / ITFormer bridge settings. Names are kept for compatibility with inference.py.
+tt_d_model: 896
+tt_n_heads: 16
+tt_layers: 2
+tt_dropout: 0.05
+prefix_num: 25
+num_vars: 23
+
+# Final paper result should use the held-out purged test split.
+ts_path_test: dataset/hydrogendatasets/hydrogen_ts.h5
+qa_path_test: dataset/hydrogendatasets/llm_dataset/merged_qa_dataset_test_purged.jsonl
+norm_stats_path: artifacts/safehrs_v2/preprocessing/channel_scaler.npz
+
+# Full main model switches.
+use_physics_id: true
+use_topology_bias: true
+use_positional_encoding: true
+use_variable_gate: true
+use_qgte: true
+use_question_guidance: true
+use_query_self_attention: true
+use_qgte_v2: true
+topology_threshold: 2
+
+# SPA settings, matching train_sft_spa.py defaults.
+spa_k_global: 64
+spa_latent_dim: 64
+spa_hidden_dim: 256
+kl_weight: 0.01
+rec_weight: 0.1
+use_spa: true
+use_global_proto: true
+use_domain_proto: true
+use_spa_vae: true
+use_spa_residual_branch: true
+use_spa_rezero: true
+
+fp16: true
+dataloader_pin_memory: true
+dataloader_num_workers: 4
